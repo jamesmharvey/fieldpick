@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+python3 scripts/privacy_guard.py --staged
+scanner=$(git config --get fieldpick.gitleaksPath || command -v gitleaks)
+"$scanner" git --pre-commit --staged --redact --ignore-gitleaks-allow

@@ -1,0 +1,51 @@
+name: smoke
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          # Matches the local venv — possible since numpy>=2.4 ships
+          # cp314 wheels.
+          python-version: "3.14"
+          cache: pip
+      # weasyprint needs pango at import/render time
+      - run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 coinor-cbc
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q fieldpick
+      # import the heavy dependency chain dependabot is most likely to break
+      - run: python -c "import pandas, numpy, pulp, weasyprint, gspread, jinja2"
+      # exercise the render path — weasyprint majors have broken write_pdf
+      # while import stayed clean (53.0, 59.0)
+      - run: python -c "import weasyprint; weasyprint.HTML(string='<b>smoke</b>').write_pdf('/tmp/smoke.pdf')"
+      # exercise a real solve with system CBC — production funnels
+      # every division through pulpFunctions.solveMe / COIN_CMD
+      - run: |
+          python - <<'EOF'
+          import pulp
+          p = pulp.LpProblem("smoke", pulp.LpMaximize)
+          x = p.add_variable("x", 0, 1, cat="Binary")
+          p += x
+          stats = p.solve(pulp.COIN_CMD(msg=0))
+          assert stats.status == pulp.LpSolveStatus.Optimal and x.value() == 1
+          EOF
+      # exercise the first two pipeline stages (pure-local, no network)
+      - run: python fieldpick/create-teams.py
+      - run: python fieldpick/create-calendar.py
+      - run: python -m unittest discover -s tests -v
+      - run: python examples/small_solve.py

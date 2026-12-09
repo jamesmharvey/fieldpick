@@ -1,0 +1,6 @@
+# Dev tooling only — not imported by the pipeline, not installed in CI.
+# pip install -r requirements-dev.txt
+black==26.12.0
+isort==9.0.2
+py-spy==0.4.4
+ruff==0.17.6

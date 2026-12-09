@@ -1,0 +1,40 @@
+env
+secret.json
+__pycache__
+.venv
+fieldpick/data/*.pkl*
+data/*.pkl*
+# wrong-cwd output traps: analysis.py and export_sportsconnect.py write
+# cwd-relative, so running them from fieldpick/ creates these; the canonical
+# copies live at the repo root (the sportsConnect_*.csv writers anchor to the
+# repo root via __file__ and can't mis-write)
+fieldpick/analysis.csv
+fieldpick/sportsConnect.csv
+backups/
+data-old/
+*.bak
+*.bak2
+*.log
+*.pdf
+.DS_Store
+.mypy_cache/
+
+# Claude — machine-local agent config stays out of the repo entirely
+.claude/
+fall-2026-multi-division-coaches.csv
+
+# Private operational inputs/outputs stay local, including existing untracked copies.
+*.csv
+!fall-2026-field-matrix.csv
+!examples/*.csv
+*.pkl*
+*.png
+SESSION_NOTES.md
+.vscode/
+.env
+.env.*
+!.env.example
+secrets.json
+*credentials*.json
+*.pem
+*.key

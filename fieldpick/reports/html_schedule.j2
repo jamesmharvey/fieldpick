@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+            <style>
+            @page {
+                @bottom-center {
+                    content: "";
+                }
+            }
+        .right-aligned {
+            float: right;
+
+            margin-left: 10px;
+            height: 100px;
+        }
+        .right-aligned-old {
+            float: right;
+            margin-left: 10px;
+            width: 10%
+        }
+
+        
+        </style>
+</head>
+<body>
+    <div>
+    <h1>{{ title }}</h1>
+    </div>
+
+    <h2>{{ division_name }} Division<br>{{ team_name }} - ({{ team_number }}) Schedule  </h2>
+
+     {{ division_data }}
+    <br>
+     <b>Notes:</b><br>
+     <ul>
+     <li>Families should show up /before/ field times to account for parking and warmups. (ask coaches for team expectations)
+     <li>Field Start is when teams should take the field for practice.
+     <li>Be mindful of daylight and start unlit field games ASAP when the sun set is near your game end.
+
+
+     </ul>
+     Schedule Version: {{ now }}
+</body>
+</html>

@@ -1,0 +1,7 @@
+[tool.ruff]
+line-length = 130
+fix = true
+
+
+[tool.black]
+line-length = 130
